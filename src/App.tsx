@@ -303,10 +303,8 @@ function App() {
     setPickup(search.pickup);
     setDropoff(search.dropoff);
     setShowRecent(false);
-    // Clear locations so they need to be reselected
     setPickupLocation(null);
     setDropoffLocation(null);
-    // Trigger search for both locations
     setTimeout(() => {
       searchPlaces(search.pickup, true);
       searchPlaces(search.dropoff, false);
@@ -317,22 +315,22 @@ function App() {
   const savings = estimates.length > 0 ? Math.max(...estimates.map(e => e.price)) - lowestPrice : 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-      <div className="max-w-md mx-auto min-h-screen flex flex-col relative">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-md mx-auto min-h-screen flex flex-col">
         {/* Header */}
-        <header className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg sticky top-0 z-30">
-          <div className="px-6 py-6">
+        <header className="bg-white border-b border-gray-100 sticky top-0 z-30">
+          <div className="px-6 py-4">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold">Sail 🇬🇭</h1>
-                <p className="text-indigo-100 text-sm mt-1">Compare. Save. Ride.</p>
+                <h1 className="text-2xl font-semibold text-gray-900">Sail</h1>
+                <p className="text-gray-500 text-sm">Compare ride prices</p>
               </div>
               {recentSearches.length > 0 && (
                 <button
                   onClick={() => setShowRecent(!showRecent)}
-                  className="p-2 hover:bg-white/20 rounded-full transition-colors"
+                  className="p-2 hover:bg-gray-50 rounded-full transition-colors"
                 >
-                  <History className="w-6 h-6" />
+                  <History className="w-5 h-5 text-gray-600" />
                 </button>
               )}
             </div>
@@ -376,26 +374,18 @@ function App() {
 
         <main className="flex-1 px-6 py-6">
           {/* Location Inputs */}
-          <div className="bg-white rounded-3xl shadow-xl p-6 mb-6 relative">
-            {pickup && dropoff && !pickupLocation && !dropoffLocation && (
-              <div className="mb-4 bg-blue-50 border border-blue-200 rounded-xl p-3">
-                <p className="text-sm text-blue-900 flex items-center gap-2">
-                  <MapPin className="w-4 h-4" />
-                  <span>Select locations from the suggestions below</span>
-                </p>
-              </div>
-            )}
-            <div className="space-y-4">
+          <div className="mb-6">
+            <div className="space-y-3">
               <div ref={pickupRef} className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-                  <Navigation className="w-5 h-5 text-blue-500" fill="currentColor" />
+                  <div className="w-2 h-2 rounded-full bg-blue-500"></div>
                 </div>
                 <input
                   type="text"
                   value={pickup}
                   onChange={(e) => {
                     setPickup(e.target.value);
-                    setPickupLocation(null); // Clear location when typing
+                    setPickupLocation(null);
                     searchPlaces(e.target.value, true);
                   }}
                   onFocus={() => {
@@ -404,7 +394,7 @@ function App() {
                     }
                   }}
                   placeholder="Pickup location"
-                  className="w-full pl-12 pr-10 py-4 bg-gray-50 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
+                  className="w-full pl-10 pr-10 py-4 bg-gray-50 border border-gray-200 rounded-xl text-base focus:outline-none focus:border-gray-900 focus:bg-white transition-all"
                 />
                 {pickup && (
                   <button
@@ -414,18 +404,18 @@ function App() {
                       setPickupSuggestions([]);
                       setShowPickupSuggestions(false);
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-200 rounded-full"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 hover:bg-gray-100 rounded-full"
                   >
                     <X className="w-4 h-4 text-gray-400" />
                   </button>
                 )}
                 {showPickupSuggestions && pickupSuggestions.length > 0 && (
-                  <div className="absolute w-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-200 max-h-64 overflow-y-auto z-20 animate-slide-up">
+                  <div className="absolute w-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-200 max-h-80 overflow-y-auto z-50">
                     {pickupSuggestions.map((suggestion, i) => (
                       <div
                         key={i}
                         onClick={() => selectPlace(suggestion, true)}
-                        className="px-4 py-3 hover:bg-indigo-50 cursor-pointer border-b border-gray-100 last:border-0 flex items-start gap-3 transition-colors active:bg-indigo-100"
+                        className="px-4 py-4 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 flex items-start gap-3 transition-colors active:bg-gray-100"
                       >
                         <MapPin className="w-4 h-4 text-gray-400 mt-1 flex-shrink-0" />
                         <span className="text-sm text-gray-900 leading-tight">{suggestion.description}</span>
@@ -433,33 +423,27 @@ function App() {
                     ))}
                   </div>
                 )}
-                {pickup && pickupLocation && (
-                  <div className="absolute -bottom-2 left-4 right-4">
-                    <div className="bg-green-500 text-white text-xs px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                      <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-                      <span>Location selected</span>
-                    </div>
-                  </div>
-                )}
               </div>
 
-              <button
-                onClick={swapLocations}
-                className="absolute right-10 top-1/2 -translate-y-1/2 p-2 bg-indigo-100 hover:bg-indigo-200 rounded-full transition-colors z-10"
-              >
-                <ChevronDown className="w-5 h-5 text-indigo-600 transform rotate-180" />
-              </button>
+              <div className="flex items-center justify-center">
+                <button
+                  onClick={swapLocations}
+                  className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                >
+                  <ChevronDown className="w-5 h-5 text-gray-400" />
+                </button>
+              </div>
 
               <div ref={dropoffRef} className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-                  <MapPin className="w-5 h-5 text-red-500" fill="currentColor" />
+                  <MapPin className="w-4 h-4 text-gray-900" />
                 </div>
                 <input
                   type="text"
                   value={dropoff}
                   onChange={(e) => {
                     setDropoff(e.target.value);
-                    setDropoffLocation(null); // Clear location when typing
+                    setDropoffLocation(null);
                     searchPlaces(e.target.value, false);
                   }}
                   onFocus={() => {
@@ -468,7 +452,7 @@ function App() {
                     }
                   }}
                   placeholder="Dropoff location"
-                  className="w-full pl-12 pr-10 py-4 bg-gray-50 border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:border-indigo-500 focus:bg-white transition-all"
+                  className="w-full pl-10 pr-10 py-4 bg-gray-50 border border-gray-200 rounded-xl text-base focus:outline-none focus:border-gray-900 focus:bg-white transition-all"
                 />
                 {dropoff && (
                   <button
@@ -478,31 +462,23 @@ function App() {
                       setDropoffSuggestions([]);
                       setShowDropoffSuggestions(false);
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-200 rounded-full"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 hover:bg-gray-100 rounded-full"
                   >
                     <X className="w-4 h-4 text-gray-400" />
                   </button>
                 )}
                 {showDropoffSuggestions && dropoffSuggestions.length > 0 && (
-                  <div className="absolute w-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-200 max-h-64 overflow-y-auto z-20 animate-slide-up">
+                  <div className="absolute w-full mt-2 bg-white rounded-xl shadow-2xl border border-gray-200 max-h-80 overflow-y-auto z-50">
                     {dropoffSuggestions.map((suggestion, i) => (
                       <div
                         key={i}
                         onClick={() => selectPlace(suggestion, false)}
-                        className="px-4 py-3 hover:bg-indigo-50 cursor-pointer border-b border-gray-100 last:border-0 flex items-start gap-3 transition-colors active:bg-indigo-100"
+                        className="px-4 py-4 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0 flex items-start gap-3 transition-colors active:bg-gray-100"
                       >
                         <MapPin className="w-4 h-4 text-gray-400 mt-1 flex-shrink-0" />
                         <span className="text-sm text-gray-900 leading-tight">{suggestion.description}</span>
                       </div>
                     ))}
-                  </div>
-                )}
-                {dropoff && dropoffLocation && (
-                  <div className="absolute -bottom-2 left-4 right-4">
-                    <div className="bg-green-500 text-white text-xs px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                      <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-                      <span>Location selected</span>
-                    </div>
                   </div>
                 )}
               </div>
@@ -511,29 +487,21 @@ function App() {
             <button
               onClick={handleSearch}
               disabled={!pickupLocation || !dropoffLocation || loading}
-              className={`w-full mt-6 py-4 rounded-xl font-semibold text-base shadow-lg hover:shadow-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 ${
+              className={`w-full mt-4 py-4 rounded-xl font-medium text-base transition-all active:scale-[0.98] flex items-center justify-center gap-2 ${
                 pickupLocation && dropoffLocation && !loading
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white cursor-pointer'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  ? 'bg-gray-900 text-white cursor-pointer hover:bg-gray-800'
+                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
               }`}
             >
               {loading ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  <span>Finding best prices...</span>
+                  <span>Comparing prices...</span>
                 </>
               ) : (
                 <>
                   <Search className="w-5 h-5" />
-                  <span>
-                    {!pickupLocation && !dropoffLocation
-                      ? 'Select pickup & dropoff'
-                      : !pickupLocation
-                      ? 'Select pickup location'
-                      : !dropoffLocation
-                      ? 'Select dropoff location'
-                      : 'Compare Prices'}
-                  </span>
+                  <span>Compare Prices</span>
                 </>
               )}
             </button>
@@ -542,93 +510,53 @@ function App() {
           {/* Trip Info */}
           {distance > 0 && estimates.length > 0 && (
             <>
-              <div className="bg-white rounded-2xl shadow-lg p-4 mb-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-4 text-sm">
-                      <div>
-                        <span className="text-gray-600">Distance</span>
-                        <p className="font-bold text-gray-900">{distance.toFixed(1)} km</p>
-                      </div>
-                      <div className="w-px h-10 bg-gray-200"></div>
-                      <div>
-                        <span className="text-gray-600">Duration</span>
-                        <p className="font-bold text-gray-900">~{Math.round(duration)} min</p>
-                      </div>
-                      {savings > 0 && (
-                        <>
-                          <div className="w-px h-10 bg-gray-200"></div>
-                          <div>
-                            <span className="text-gray-600">Save up to</span>
-                            <p className="font-bold text-green-600">GH₵{savings.toFixed(2)}</p>
-                          </div>
-                        </>
-                      )}
+              <div className="bg-gray-50 rounded-xl p-4 mb-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-6 text-sm">
+                    <div>
+                      <span className="text-gray-500 block mb-1">Distance</span>
+                      <p className="font-semibold text-gray-900">{distance.toFixed(1)} km</p>
+                    </div>
+                    <div className="w-px h-10 bg-gray-300"></div>
+                    <div>
+                      <span className="text-gray-500 block mb-1">Duration</span>
+                      <p className="font-semibold text-gray-900">~{Math.round(duration)} min</p>
                     </div>
                   </div>
                   <button
                     onClick={refreshPrices}
                     disabled={refreshing}
-                    className="p-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+                    className="p-2 hover:bg-gray-200 rounded-full transition-colors"
                   >
-                    <RefreshCw className={`w-5 h-5 text-indigo-600 ${refreshing ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-5 h-5 text-gray-600 ${refreshing ? 'animate-spin' : ''}`} />
                   </button>
                 </div>
-                {lastUpdated && (
-                  <p className="text-xs text-gray-500 flex items-center gap-1">
-                    <Zap className="w-3 h-3" />
-                    Updated: {lastUpdated.toLocaleTimeString()}
-                  </p>
-                )}
               </div>
 
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-gray-900">Available Rides</h3>
-                <button onClick={clearInputs} className="text-sm text-indigo-600 hover:text-indigo-700 font-medium">
-                  Clear
-                </button>
+                <h3 className="text-lg font-semibold text-gray-900">Available Rides</h3>
+                {savings > 0 && (
+                  <span className="text-sm text-green-600 font-medium">
+                    Save up to GH₵{savings.toFixed(2)}
+                  </span>
+                )}
               </div>
             </>
           )}
 
           {/* Price Cards */}
-          <div className="space-y-3 pb-6">
+          <div className="space-y-2 pb-6">
             {estimates.length === 0 && !loading && (
               <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
-                <div className="relative mb-6">
-                  <div className="absolute inset-0 bg-indigo-200 rounded-full blur-2xl opacity-30 animate-pulse"></div>
-                  <div className="relative bg-gradient-to-br from-indigo-500 to-purple-600 p-8 rounded-full">
-                    <Search className="w-16 h-16 text-white" />
-                  </div>
+                <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-6">
+                  <Search className="w-10 h-10 text-gray-400" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                  Ready to Compare?
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                  Compare Ride Prices
                 </h3>
-                <p className="text-gray-600 max-w-xs mb-6 leading-relaxed">
-                  Start typing your pickup location to see suggestions from Google Maps
+                <p className="text-gray-500 max-w-xs leading-relaxed">
+                  Enter your pickup and dropoff locations to see real-time prices from Uber, Bolt, and Yango
                 </p>
-                <div className="space-y-2 text-sm text-gray-700">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">1</div>
-                    <span>Type your pickup location</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">2</div>
-                    <span>Select from suggestions</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">3</div>
-                    <span>Do the same for dropoff</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white font-bold">✓</div>
-                    <span className="font-semibold">Compare prices!</span>
-                  </div>
-                </div>
-                <div className="mt-6 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-900 flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-amber-600" />
-                  <span>Prices update based on demand</span>
-                </div>
               </div>
             )}
 
@@ -636,52 +564,46 @@ function App() {
               <div
                 key={`${estimate.provider}-${estimate.vehicleType}`}
                 onClick={() => setSelectedProvider(selectedProvider === `${estimate.provider}-${estimate.vehicleType}` ? null : `${estimate.provider}-${estimate.vehicleType}`)}
-                className={`relative bg-white rounded-2xl p-5 border-2 transition-all cursor-pointer hover:shadow-lg ${
+                className={`bg-white rounded-xl p-4 border transition-all cursor-pointer ${
                   estimate.price === lowestPrice
-                    ? 'border-green-500 shadow-lg shadow-green-100 scale-[1.02]'
-                    : 'border-gray-200 hover:border-indigo-300'
-                } ${selectedProvider === `${estimate.provider}-${estimate.vehicleType}` ? 'ring-4 ring-indigo-100' : ''}`}
+                    ? 'border-gray-900'
+                    : 'border-gray-200 hover:border-gray-300'
+                } ${selectedProvider === `${estimate.provider}-${estimate.vehicleType}` ? 'ring-2 ring-gray-900' : ''}`}
               >
-                {estimate.price === lowestPrice && (
-                  <div className="absolute -top-3 left-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg flex items-center gap-1">
-                    <Star className="w-3 h-3" fill="currentColor" />
-                    BEST PRICE
-                  </div>
-                )}
-
-                {estimate.surgeMultiplier && (
-                  <div className="absolute -top-3 right-4 bg-gradient-to-r from-orange-500 to-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1">
-                    <TrendingUp className="w-3 h-3" />
-                    {estimate.surgeMultiplier}x
-                  </div>
-                )}
-
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="text-4xl">{estimate.icon}</div>
+                  <div className="flex items-center gap-3">
+                    <div className="text-3xl">{estimate.icon}</div>
                     <div>
-                      <div className="font-bold text-gray-900 text-lg">
+                      <div className="font-semibold text-gray-900">
                         {estimate.provider}
                       </div>
-                      <div className="text-sm text-gray-600">{estimate.vehicleType}</div>
-                      <div className="text-xs text-gray-500 mt-1">{estimate.seats} seats</div>
+                      <div className="text-sm text-gray-500">{estimate.vehicleType} • {estimate.seats} seats</div>
                     </div>
                   </div>
 
                   <div className="text-right">
-                    <div className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                    <div className="text-2xl font-semibold text-gray-900">
                       GH₵{estimate.price.toFixed(2)}
                     </div>
-                    <div className="flex items-center gap-1 text-gray-600 text-sm mt-2">
-                      <Clock className="w-4 h-4" />
-                      <span>{estimate.etaMinutes} min away</span>
+                    <div className="flex items-center gap-1 text-gray-500 text-xs mt-1">
+                      <Clock className="w-3 h-3" />
+                      <span>{estimate.etaMinutes} min</span>
                     </div>
                   </div>
                 </div>
 
+                {estimate.price === lowestPrice && (
+                  <div className="mt-3 pt-3 border-t border-gray-100">
+                    <div className="flex items-center gap-1 text-xs text-green-600 font-medium">
+                      <Star className="w-3 h-3" fill="currentColor" />
+                      <span>Best price</span>
+                    </div>
+                  </div>
+                )}
+
                 {selectedProvider === `${estimate.provider}-${estimate.vehicleType}` && (
-                  <div className="mt-4 pt-4 border-t border-gray-200">
-                    <button className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-semibold text-sm hover:shadow-lg transition-all active:scale-[0.98]">
+                  <div className="mt-3 pt-3 border-t border-gray-100">
+                    <button className="w-full bg-gray-900 text-white py-3 rounded-lg font-medium text-sm hover:bg-gray-800 transition-all active:scale-[0.98]">
                       Book with {estimate.provider}
                     </button>
                   </div>
@@ -692,9 +614,9 @@ function App() {
         </main>
 
         {/* Footer */}
-        <footer className="bg-white border-t border-gray-200 px-6 py-4">
-          <p className="text-xs text-gray-500 text-center">
-            Real-time estimates • Prices may vary based on demand and traffic
+        <footer className="bg-white border-t border-gray-100 px-6 py-3">
+          <p className="text-xs text-gray-400 text-center">
+            Prices update based on real-time demand
           </p>
         </footer>
       </div>
